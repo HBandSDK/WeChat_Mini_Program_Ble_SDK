@@ -5859,6 +5859,10 @@ veepooSendSetupB3AutoTestFeatureDataManager
 
 > 其余字段（`p_protocol_type`、`p_step_unit`、`p_time_slot_modify`、`p_time_interval_modify`、`p_support_time_slot`）可以使用“自动测量功能读取”返回的设备参数原样回填，不要修改。
 
+补充：
+1.如果 p_fun_type_content = 0 开启后开始时间与结束时间相等，但是测量间隔不为0，则为开启心率自动检测功能；
+2.科学睡眠开启时，心率自动检测也处于开启状态；
+
 **使用示例**
 
 ```javascript
