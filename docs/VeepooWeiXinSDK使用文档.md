@@ -965,7 +965,7 @@ veepooFeature.veepooBlePasswordCheckManager(data);
 | sleepFlagBitType              | 睡眠标志位（1 精准睡眠；2 无睡眠）                           |
 | clearDataBitsType             | 清除数据标志位                                               |
 | ECGFunction                   | ECG（0 无；1 有）                                            |
-| motionModeType                | 运动模式类型（0普通运动模式；1 10种多运动模式）              |
+| motionModeType                | 运动模式类型（0普通运动模式；1 10种多运动模式；3、4 由设备端开启运动；4、5、6  无屏类设备，只能通过应用端开启，另需适配**运动控制接口**（type=60）来控制运动） |
 
 **第三包**
 
@@ -2519,28 +2519,28 @@ import {veepooFeature } from '../../miniprogram_dist/index'
 
 最多存储3次运动模式校验值，超过三次的最新一次将往前覆盖
 
-前提
+**前提**
 
 蓝牙设备已连接，且设备支持运动模式功能
 
-接口
+**接口**
 
 ```js
 veepooSendAppStartMovementPatternD3DataManager
 ```
 
-传入参数
+**传入参数**
 
 无
 
-使用示例
+**使用示例**
 
 ```js
 import {veepooFeature } from '../../miniprogram_dist/index'
 veepooFeature.veepooSendAppStartMovementPatternD3DataManager();
 ```
 
-设备返回
+**设备返回**
 
 | 参数    | 类型   | 备注                                            |
 | ------- | ------ | ----------------------------------------------- |
@@ -2591,28 +2591,45 @@ veepooSendAppStartMovementPatternD5DataManager
 
 **传入参数**
 
-| 参数   | 类型   | 备注                              |
-| ------ | ------ | --------------------------------- |
-| switch | string | 设备开关 开启： start 关闭 ：stop |
+| 参数   | 类型   | 备注                                          |
+| ------ | ------ | --------------------------------------------- |
+| switch | string | 设备开关: 开启 start ；关闭 stop ； 读取 read |
 
 **使用示例**
+
+> **设备功能汇总**第二包**motionModeType**字段非4、5、6，**sportType**不论传何种数据默认都是**0**，只能从设备端选择运动类型并开启运动。非 4、5、6 运动完毕后，可以以此通过type=14、type=16的接口来获取设备运动的相关数据。
 
 ```js
 import { veepooFeature } from '../../miniprogram_dist/index'
 let value = {
-	switch:'start'// start 开启 stop关闭
+	switch:'start'// start 开启 stop关闭 read读取
+    sportType: 4 // 室内步行
 }
 veepooFeature.veepooSendAppStartMovementPatternD5DataManager(value);
 ```
 
 **回调**
 
-```js
-{
-  name:"开启运动模式",
-  status:"successful",
-  type:15,/// type 等于15表示 运动模式功能
+`sportType` 为枚举字符串，未识别时返回 `'unknown'
 
+```js
+// 开启 / 关闭运动模式
+{
+  name:"开启运动模式",// 关闭时 name 为 "关闭运动模式"
+  status:"successful",// failure 表示设置失败
+  sportType:"VPDeviceRuningModeIutdoorWalk",// 实际设置的运动模式
+  type:15,// type 等于15表示 运动模式功能
+}
+
+// 读取运动状态（switch 传 read）
+{
+  name:"读取运动模式",
+  type:15,
+  content:{
+    status:"successful",// failure 表示读取失败
+    sportType:"VPDeviceRuningModeCommon",
+    deviceState:0// 0 空闲 1 运动中 2 其他忙碌
+  }
 }
 ```
 
@@ -2654,41 +2671,274 @@ veepooFeature.veepooSendReadMovementPatternD4DataManager(value);
 
 ```js
 {
-  content:{
-    head:{
-      startTime:"",// 开始时间
-      endTime:"",// 结束时间 
-      movementData:{
-        allStep,//总计步
-        allDistance,//总距离
-        allCalories,//总卡路里
-        allMovement,//总运动量
-        recordCnt,//总记录条数
-        pauseTimes,//暂停次数
-        allPauseTime,//总暂停时间
-        crc,//CRC校验 
-        sportType,运动模式 类型见备注
-      },//头信息
-      data:[
-        {
-        heartRate,// 心率
-        movement,// 运动量
-        step,// 计步
-        calories,// 卡路里
-        distance,// 总距离
-        pause// 暂停标志位
-      }
-      ],// 每分钟运动数据
-    }
-  }
   name:"读取运动数据",
   type:16,// type 等于16表示 回调数据读取运动模式数据
-  Progress:100,// 进度0-100
-  Module:1,// 当前读取的模块，对应读取到的crc0,crc1,crc2的运动值
+  Progress:100,// 进度0-100，只有100时带 content
+  Module:1,// 当前读取的模块，对应 CRC0/CRC1/CRC2
+  content:{
+    head:{
+      startTime:"2026-11-27-10-47-58",// 开始时间
+      endTime:"2026-11-27-10-50-16",// 结束时间
+      movementData:{
+        allStep:209,// 总计步
+        allDistance:178,// 总距离
+        allCalories:10263,// 总卡路里
+        allMovement:50,// 总运动量
+        recordCnt:3,// 总记录条数
+        pauseTimes:2,// 暂停次数
+        allPauseTime:7,// 总暂停时间
+        crc:16236,// CRC校验，可与 type=14 的 CRC 对比
+        sportType:'VPDeviceRuningModeIutdoorWalk',// 运动模式，枚举字符串，见下方表格
+        
+        // 功能汇总 第二包 中的 motionModeType 字段为4、5、6时会新增以下的字段
+        duration:131,// 运动总时长，单位秒
+        maxHeartRate:122,// 最大心率
+        avgHeartRate:107,// 平均心率
+        minHeartRate:78,// 最小心率
+        maxPace:560,// 最快配速
+        avgPace:732,// 平均配速
+        minPace:5187,// 最慢配速
+        maxSpeed:6426,// 最快速度
+        avgSpeed:4914,// 平均速度
+        minSpeed:694,// 最慢速度
+        maxStepRate:126,// 最大步频
+        avgStepRate:90,// 平均步频
+        minStepRate:12,// 最小步频
+        maxElevation:0,// 最高海拔
+        avgElevation:0,// 平均海拔
+        minElevation:0,// 最低海拔
+        allClimb:0,// 累计爬升
+        allDescend:0,// 累计下降
+        displayType:3// 数据展示类型,见下方表格
+      }
+    },
+    data:[
+      {
+        heartRate:109,// 心率
+        movement:29,// 运动量
+        step:96,// 计步
+        calories:4683,// 卡路里
+        distance:81,// 距离
+        pause:0,// 暂停标志位
+        
+        // 功能汇总 第二包 中的 motionModeType 字段为4、5、6时会新增以下的字段
+        elevation:0// 海拔
+      }
+    ]// 每分钟运动数据，条数等于 recordCnt
+  }
 }
 ```
 
-**sportType**: 0代表只有跑步模式的, 1户外跑步, 2户外步行, 3室内跑步, 4.室内步行, 5.徒步, 6.踏步机, 7.户外骑行, 8.室内骑行, 9.椭圆机, 10.划船机, 11登山(暂时CD273T上把踏步机改成登山) , 12游泳，13仰卧起坐，14滑雪 ，15跳绳 ，16瑜伽，17乒乓球、18篮球，19排球，20足球，21羽毛球，22网球等
+**说明**
+
+**sportType 枚举表**
+
+| 值   | 枚举名                                 | 中文           |
+| ---- | -------------------------------------- | -------------- |
+| 0    | VPDeviceRuningModeCommon               | 普通单运动模式 |
+| 1    | VPDeviceRuningModeOutdoorRun           | 户外跑步       |
+| 2    | VPDeviceRuningModeOutdoorWalk          | 户外步行       |
+| 3    | VPDeviceRuningModeIutdoorRun           | 室内跑步       |
+| 4    | VPDeviceRuningModeIutdoorWalk          | 室内步行       |
+| 5    | VPDeviceRuningModeHiking               | 徒步           |
+| 6    | VPDeviceRuningModeStairStepper         | 踏步机         |
+| 7    | VPDeviceRuningModeOutdoorCycle         | 户外骑行       |
+| 8    | VPDeviceRuningModeStationaryBike       | 室内骑行       |
+| 9    | VPDeviceRuningModeElliptical           | 椭圆机         |
+| 10   | VPDeviceRuningModeRowingMachine        | 划船机         |
+| 11   | VPDeviceRuningModeMountaineering       | 登山           |
+| 12   | VPDeviceRuningModeSwim                 | 游泳           |
+| 13   | VPDeviceRuningModeSitUps               | 仰卧起坐       |
+| 14   | VPDeviceRuningModeSki                  | 滑雪           |
+| 15   | VPDeviceRuningModeJumpRope             | 跳绳           |
+| 16   | VPDeviceRuningModeYoga                 | 瑜伽           |
+| 17   | VPDeviceRuningModePingpong             | 乒乓球         |
+| 18   | VPDeviceRuningModeBasketball           | 篮球           |
+| 19   | VPDeviceRuningModeVolleyball           | 排球           |
+| 20   | VPDeviceRuningModeFootball             | 足球           |
+| 21   | VPDeviceRuningModeBadminton            | 羽毛球         |
+| 22   | VPDeviceRuningModeTennis               | 网球           |
+| 23   | VPDeviceRuningModeClimbStairs          | 爬楼梯         |
+| 24   | VPDeviceRuningModeFitness              | 健身           |
+| 25   | VPDeviceRuningModeWeightlifting        | 举重           |
+| 26   | VPDeviceRuningModeDiving               | 潜水           |
+| 27   | VPDeviceRuningModeBoxing               | 拳击           |
+| 28   | VPDeviceRuningModeGymBall              | 健身球         |
+| 29   | VPDeviceRuningModeSquatTraining        | 深蹲训练       |
+| 30   | VPDeviceRuningModeTriathlon            | 铁人三项       |
+| 31   | VPDeviceRuningModeDance                | 舞蹈           |
+| 32   | VPDeviceRuningModeHIIT                 | HIIT           |
+| 33   | VPDeviceRuningModeRockClimbing         | 攀岩           |
+| 34   | VPDeviceRuningModeSports               | 竞技           |
+| 35   | VPDeviceRuningModeBalls                | 球类           |
+| 36   | VPDeviceRuningModeFitnessGame          | 健身游戏       |
+| 37   | VPDeviceRuningModeFreeTime             | 自由活动       |
+| 38   | VPDeviceRuningModeAerobics             | 健美操         |
+| 39   | VPDeviceRuningModeGymnastics           | 体操           |
+| 40   | VPDeviceRuningModeFloorExercise        | 自由体操       |
+| 41   | VPDeviceRuningModeHorizontalBar        | 单杠           |
+| 42   | VPDeviceRuningModeParallelBars         | 双杠           |
+| 43   | VPDeviceRuningModeTrampoline           | 蹦床           |
+| 44   | VPDeviceRuningModeTrackAndField        | 田径           |
+| 45   | VPDeviceRuningModeMarathon             | 马拉松         |
+| 46   | VPDeviceRuningModePushUps              | 俯卧撑         |
+| 47   | VPDeviceRuningModeDumbbel              | 哑铃           |
+| 48   | VPDeviceRuningModeRugbyFootball        | 橄榄球         |
+| 49   | VPDeviceRuningModeHandball             | 手球           |
+| 50   | VPDeviceRuningModeBaseballSoftball     | 棒垒球         |
+| 51   | VPDeviceRuningModeBaseball             | 棒球           |
+| 52   | VPDeviceRuningModeHockey               | 曲棍球         |
+| 53   | VPDeviceRuningModeGolf                 | 高尔夫球       |
+| 54   | VPDeviceRuningModeBowling              | 保龄球         |
+| 55   | VPDeviceRuningModeBilliards            | 台球           |
+| 56   | VPDeviceRuningModeRowing               | 赛艇           |
+| 57   | VPDeviceRuningModeSailboat             | 帆船           |
+| 58   | VPDeviceRuningModeSkate                | 滑冰           |
+| 59   | VPDeviceRuningModeCurling              | 冰壶           |
+| 60   | VPDeviceRuningModePuck                 | 冰球           |
+| 61   | VPDeviceRuningModeSled                 | 雪橇           |
+| 62   | VPDeviceRuningModeStrongWalk           | 健走           |
+| 63   | VPDeviceRuningModeTreadmill            | 跑步机         |
+| 64   | VPDeviceRuningModeTrailRunning         | 越野跑         |
+| 65   | VPDeviceRuningModeRaceWalking          | 竞走           |
+| 66   | VPDeviceRuningModeMountainBiking       | 山地骑行       |
+| 67   | VPDeviceRuningModeBmx                  | 小轮车         |
+| 68   | VPDeviceRuningModeOrienteering         | 定向越野       |
+| 69   | VPDeviceRuningModeFishing              | 钓鱼           |
+| 70   | VPDeviceRuningModeHunt                 | 打猎           |
+| 71   | VPDeviceRuningModeSkateboard           | 滑板           |
+| 72   | VPDeviceRuningModeRollerSkating        | 轮滑           |
+| 73   | VPDeviceRuningModeParkour              | 跑酷           |
+| 74   | VPDeviceRuningModeAtv                  | 沙滩车         |
+| 75   | VPDeviceRuningModeMotocross            | 越野摩托       |
+| 76   | VPDeviceRuningModeClimbingMachine      | 爬楼机         |
+| 77   | VPDeviceRuningModeSpinningBike         | 动感单车       |
+| 78   | VPDeviceRuningModeIndoorFitness        | 室内健身       |
+| 79   | VPDeviceRuningModeMixedAerobic         | 混合有氧       |
+| 80   | VPDeviceRuningModeCrossTraining        | 交叉训练       |
+| 81   | VPDeviceRuningModeBodybuildingExercise | 健身操         |
+| 82   | VPDeviceRuningModeGroupGymnastics      | 团体操         |
+| 83   | VPDeviceRuningModeKickboxing           | 搏击操         |
+| 84   | VPDeviceRuningModeStrengthTraining     | 力量训练       |
+| 85   | VPDeviceRuningModeSteppingTraining     | 踏步训练       |
+| 86   | VPDeviceRuningModeCoreTraining         | 核心训练       |
+| 87   | VPDeviceRuningModeFlexibilityTraining  | 柔韧训练       |
+| 88   | VPDeviceRuningModeFreeTraining         | 自由训练       |
+| 89   | VPDeviceRuningModePilates              | 普拉提         |
+| 90   | VPDeviceRuningModeBattleRope           | 战绳           |
+| 91   | VPDeviceRuningModeStretch              | 拉伸           |
+| 92   | VPDeviceRuningModeSquareDance          | 广场舞         |
+| 93   | VPDeviceRuningModeBallroomDancing      | 交际舞         |
+| 94   | VPDeviceRuningModeBellyDance           | 肚皮舞         |
+| 95   | VPDeviceRuningModeBallet               | 芭蕾舞         |
+| 96   | VPDeviceRuningModeHipHop               | 街舞           |
+| 97   | VPDeviceRuningModeZumba                | 尊巴           |
+| 98   | VPDeviceRuningModeLatinDance           | 拉丁舞         |
+| 99   | VPDeviceRuningModeJazz                 | 爵士舞         |
+| 100  | VPDeviceRuningModeHipHopDance          | 嘻哈舞         |
+| 101  | VPDeviceRuningModePoleDancing          | 钢管舞         |
+| 102  | VPDeviceRuningModeBreakDance           | 霹雳舞         |
+| 103  | VPDeviceRuningModeNationalDance        | 民族舞         |
+| 104  | VPDeviceRuningModeModernDance          | 现代舞         |
+| 105  | VPDeviceRuningModeDisco                | 迪斯科         |
+| 106  | VPDeviceRuningModeTapDance             | 踢踏舞         |
+| 107  | VPDeviceRuningModeWrestling            | 摔跤           |
+| 108  | VPDeviceRuningModeMartialArts          | 武术           |
+| 109  | VPDeviceRuningModeTaiChi               | 太极           |
+| 110  | VPDeviceRuningModeMuayThai             | 泰拳           |
+| 111  | VPDeviceRuningModeJudo                 | 柔道           |
+| 112  | VPDeviceRuningModeTaekwondo            | 跆拳道         |
+| 113  | VPDeviceRuningModeKarate               | 空手道         |
+| 114  | VPDeviceRuningModeFreeSparring         | 自由搏击       |
+| 115  | VPDeviceRuningModeSwordsmanship        | 剑术           |
+| 116  | VPDeviceRuningModeJujitsu              | 柔术           |
+| 117  | VPDeviceRuningModeFencing              | 击剑           |
+| 118  | VPDeviceRuningModeBeachSoccer          | 沙滩足球       |
+| 119  | VPDeviceRuningModeBeachVolleyball      | 沙滩排球       |
+| 120  | VPDeviceRuningModeSoftball             | 垒球           |
+| 121  | VPDeviceRuningModeSquash               | 壁球           |
+| 122  | VPDeviceRuningModeCroquet              | 门球           |
+| 123  | VPDeviceRuningModeCricket              | 板球           |
+| 124  | VPDeviceRuningModePolo                 | 马球           |
+| 125  | VPDeviceRuningModeWallball             | 墙球           |
+| 126  | VPDeviceRuningModeTakrawBall           | 藤球           |
+| 127  | VPDeviceRuningModeDodgeball            | 躲避球         |
+| 128  | VPDeviceRuningModeWaterPolo            | 水球           |
+| 129  | VPDeviceRuningModeShuttlecock          | 毽球           |
+| 130  | VPDeviceRuningModeIndoorSoccer         | 室内足球       |
+| 131  | VPDeviceRuningModeSandbagBall          | 沙包球         |
+| 132  | VPDeviceRuningModeBocceBall            | 地掷球         |
+| 133  | VPDeviceRuningModeJaileyball           | 回力球         |
+| 134  | VPDeviceRuningModeFloorball            | 地板球         |
+| 135  | VPDeviceRuningModeOutdoorBoating       | 户外划船       |
+| 136  | VPDeviceRuningModeKayak                | 皮划艇         |
+| 137  | VPDeviceRuningModeDragonBoat           | 龙舟           |
+| 138  | VPDeviceRuningModePaddleBoard          | 桨板冲浪       |
+| 139  | VPDeviceRuningModeIndoorFillingWaves   | 室内充浪       |
+| 140  | VPDeviceRuningModeDrifting             | 漂流           |
+| 141  | VPDeviceRuningModeWaterSkiing          | 滑水           |
+| 142  | VPDeviceRuningModeSnowboarding         | 双板滑雪       |
+| 143  | VPDeviceRuningModeSnowboard            | 单板滑雪       |
+| 144  | VPDeviceRuningModeAlpineSkiing         | 高山滑雪       |
+| 145  | VPDeviceRuningModeCrossCountrySkiing   | 越野滑雪       |
+| 146  | VPDeviceRuningModeOrienteeringSki      | 定向滑雪       |
+| 147  | VPDeviceRuningModeBathlon              | 冬季两项       |
+| 148  | VPDeviceRuningModeOutdoorSkating       | 户外滑冰       |
+| 149  | VPDeviceRuningModeIndoorSkating        | 室内滑冰       |
+| 150  | VPDeviceRuningModeSnowCar              | 雪车           |
+| 151  | VPDeviceRuningModeSnowmobile           | 雪地摩托       |
+| 152  | VPDeviceRuningModeSnowshoeing          | 雪鞋健行       |
+| 153  | VPDeviceRuningModeHulaHoop             | 呼啦圈         |
+| 154  | VPDeviceRuningModeFrisbee              | 飞盘           |
+| 155  | VPDeviceRuningModeDart                 | 飞镖           |
+| 156  | VPDeviceRuningModeFlyAKite             | 放风筝         |
+| 157  | VPDeviceRuningModeTugOfWar             | 拔河           |
+| 158  | VPDeviceRuningModeShuttlecockKicking   | 踢毽子         |
+| 159  | VPDeviceRuningModeESports              | 电子竞技       |
+| 160  | VPDeviceRuningModeWanderingMachine     | 漫步机         |
+| 161  | VPDeviceRuningModeSwing                | 秋千           |
+| 162  | VPDeviceRuningModeShuffleboard         | 沙狐球         |
+| 163  | VPDeviceRuningModeTableSoccer          | 桌上足球       |
+| 164  | VPDeviceRuningModeSomatosensoryGame    | 体感游戏       |
+| 165  | VPDeviceRuningModeInternationalChess   | 国际象棋       |
+| 166  | VPDeviceRuningModeDraughts             | 国际跳棋       |
+| 167  | VPDeviceRuningModeGo                   | 围棋           |
+| 168  | VPDeviceRuningModeBridge               | 桥牌           |
+| 169  | VPDeviceRuningModeBoardGame            | 桌游           |
+| 170  | VPDeviceRuningModeArchery              | 射箭           |
+| 171  | VPDeviceRuningModeEquestrianSports     | 马术运动       |
+| 172  | VPDeviceRuningModeClimbingTheStairs    | 爬楼           |
+| 173  | VPDeviceRuningModeDrive                | 驾车           |
+| 174  | VPDeviceRuningModeSeatedPush           | 坐姿推举       |
+| 175  | VPDeviceRuningModeSeatedChestPress     | 坐姿胸部推举   |
+| 176  | VPDeviceRuningModeBarbell              | 杠铃           |
+| 177  | VPDeviceRuningModeLongDistanceRunning  | 长跑           |
+| 178  | VPDeviceRuningModeFullSpeedRun         | 全速跑         |
+| 179  | VPDeviceRuningModeVariableSpeedRun     | 变速跑         |
+| 180  | VPDeviceRuningModeRaceRiding           | 赛场骑行       |
+| 181  | VPDeviceRuningModeMilitaryChess        | 军棋           |
+| 182  | VPDeviceRuningModeMahjong              | 麻将           |
+| 183  | VPDeviceRuningModePoker                | 扑克           |
+| 184  | VPDeviceRuningModeGobang               | 五子棋         |
+| 185  | VPDeviceRuningModeChineseChess         | 中国象棋       |
+| 186  | VPDeviceRuningModeHighJump             | 跳高           |
+| 187  | VPDeviceRuningModeLongJump             | 跳远           |
+| 188  | VPDeviceRuningModeSpinningTop          | 打陀螺         |
+
+**displayType 说明**
+
+返回的`displayType`，用于决定设备与 App 的界面展示形式：
+
+| 值   | 说明                               |
+| ---- | ---------------------------------- |
+| 0    | 未知                               |
+| 1    | 有 GPS + 有步数                    |
+| 2    | 有 GPS + 无步数（如骑行）          |
+| 3    | 无 GPS + 有步数                    |
+| 4    | 无 GPS + 无步数（一定无距离）      |
+| 5    | 有 GPS + 有步数 + 有海拔           |
+| 6    | 有 GPS + 无步数 + 有海拔（如骑行） |
+| 7    | 无 GPS + 有步数 + 有海拔           |
 
 ------
 
@@ -4215,6 +4465,8 @@ G Band肤色等级对应：
 
 
 ### 9.24 ota升级/杰理表盘传输
+
+> 接入OTA相关操作之前，建议先向我司确认当前设备是**单备份设备**还是**双备份设备**，并严格按示例规范操作，尤其**单备份设备在OTA升级中途断开蓝牙连接会导致设备变砖**，升级过程中务必保持蓝牙连接、避免断连/断电等风险操作。
 
 OTA 与表盘传输基于独立的 **`jieli_sdk`** 模块（不在 `miniprogram_dist` 内），需单独引入：
 

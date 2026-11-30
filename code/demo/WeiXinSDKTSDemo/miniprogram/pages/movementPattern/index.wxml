@@ -1,30 +1,61 @@
 <view class="box">
 
+  <view class="mode">
+    <text>运动模式：</text>
+    <picker range="{{sportModes}}" range-key="label" value="{{sportModeIndex}}" bindchange="onSportModeChange">
+      <view class="mode-value">{{sportModes[sportModeIndex].label}}</view>
+    </picker>
+  </view>
+
   <view class="box-btn"><button catch:tap="startMovementPatternD5DataManager">开启运动模式</button></view>
   <view class="box-btn"><button catch:tap="stopMovementPatternD5DataManager">关闭运动模式</button></view>
   <view class="box-btn"><button catch:tap="readMovementPatternD5DataManager">读取运动模式</button></view>
-  <view style="margin: 50rpx 20rpx;">
-    <view>CRC0:{{crcData.CRC0}}</view>
-    <view>CRC1:{{crcData.CRC1}}</view>
-    <view>CRC2:{{crcData.CRC2}}</view>
+  <view class="tip" wx:if="{{d5Text}}">{{d5Text}}</view>
+
+  <view class="crc">
+    <view>CRC0: {{crcData.CRC0}}</view>
+    <view>CRC1: {{crcData.CRC1}}</view>
+    <view>CRC2: {{crcData.CRC2}}</view>
   </view>
-  <view class="box-btn"><button catch:tap="startMovementPatternD3DataManager">读取运动模式校验值</button></view>
-  <view wx:if="{{crcData.CRC0}}" class="box-btn"><button catch:tap="readMovementPatternD34DataManager">读取CRC0模式数据</button></view>
-  <view wx:if="{{crcData.CRC1}}" class="box-btn"><button catch:tap="readMovementPatternD34DataManager2">读取CRC1模式数据</button></view>
-  <view wx:if="{{crcData}}" class="box-btn"><button catch:tap="readMovementPatternD34DataManager3">读取CRC2模式数据</button></view>
 
-  <view style="border-bottom: 1px solid #999;">
-    <view>
-      <text>开始时：</text>
-      <view wx:if="{{exerciseData.startTime}}" >{{exerciseData.startTime.startYear + '-' + exerciseData.startTime.startMonth + '-' + exerciseData.startTime.startDay + '-' + exerciseData.startTime.startHour + '-' + exerciseData.startTime.startMinute}}</view>
+  <view class="box-btn"><button catch:tap="readMovementPatternD3DataManager">读取运动模式校验值</button></view>
+  <view class="box-btn" wx:if="{{crcData.CRC0}}"><button catch:tap="readMovementPatternD34DataManager" data-module="1">读取CRC0模式数据</button></view>
+  <view class="box-btn" wx:if="{{crcData.CRC1}}"><button catch:tap="readMovementPatternD34DataManager" data-module="2">读取CRC1模式数据</button></view>
+  <view class="box-btn" wx:if="{{crcData.CRC2}}"><button catch:tap="readMovementPatternD34DataManager" data-module="3">读取CRC2模式数据</button></view>
+
+  <view class="progress" wx:if="{{progressText}}">{{progressText}}</view>
+
+  <view class="panel" wx:if="{{exerciseData.head}}">
+    <view>运动类型：{{sportTypeText}}</view>
+    <view>开始时间：{{exerciseData.head.startTime}}</view>
+    <view>结束时间：{{exerciseData.head.endTime}}</view>
+    <view wx:if="{{hasDuration}}">运动时长：{{movementData.duration}} 秒</view>
+    <view>总计步：{{movementData.allStep}}</view>
+    <view>总距离：{{movementData.allDistance}}</view>
+    <view>总卡路里：{{movementData.allCalories}}</view>
+    <view>总运动量：{{movementData.allMovement}}</view>
+    <view>记录条数：{{movementData.recordCnt}}</view>
+    <view wx:if="{{hasPauseTimes}}">暂停次数：{{movementData.pauseTimes}}</view>
+    <view>CRC：{{movementData.crc}}</view>
+  </view>
+
+  <view class="list" wx:if="{{exerciseData.data && exerciseData.data.length}}">
+    <view class="row head-row">
+      <text class="col">#</text>
+      <text class="col">心率</text>
+      <text class="col">步数</text>
+      <text class="col">距离</text>
+      <text class="col">卡路里</text>
+      <text class="col">暂停</text>
     </view>
-
-    <view>
-      <text>结束时：</text>
-      <view wx:if="{{exerciseData.endTime}}">{{exerciseData.endTime.endYear + '-' + exerciseData.endTime.endMonth + '-' + exerciseData.endTime.endDay + '-' + exerciseData.endTime.endHour + '-' + exerciseData.endTime.endMinute}}</view>
+    <view class="row" wx:for="{{exerciseData.data}}" wx:key="index">
+      <text class="col">{{index + 1}}</text>
+      <text class="col">{{item.heartRate}}</text>
+      <text class="col">{{item.step}}</text>
+      <text class="col">{{item.distance}}</text>
+      <text class="col">{{item.calories}}</text>
+      <text class="col">{{item.pause}}</text>
     </view>
-    <view>CRC：{{exerciseData.movementData.crc}}</view>
-
   </view>
 
 </view>
