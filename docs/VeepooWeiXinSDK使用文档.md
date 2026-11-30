@@ -2591,9 +2591,10 @@ veepooSendAppStartMovementPatternD5DataManager
 
 **传入参数**
 
-| 参数   | 类型   | 备注                                          |
-| ------ | ------ | --------------------------------------------- |
-| switch | string | 设备开关: 开启 start ；关闭 stop ； 读取 read |
+| 参数      | 类型   | 备注                                          |
+| --------- | ------ | --------------------------------------------- |
+| switch    | string | 设备开关: 开启 start ；关闭 stop ； 读取 read |
+| sportType | number | 运动类型，详情请参考下面的sportType枚举       |
 
 **使用示例**
 
