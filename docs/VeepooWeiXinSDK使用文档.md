@@ -4469,6 +4469,8 @@ G Band肤色等级对应：
 
 > 接入OTA相关操作之前，建议先向我司确认当前设备是**单备份设备**还是**双备份设备**，并严格按示例规范操作，尤其**单备份设备在OTA升级中途断开蓝牙连接会导致设备变砖**，升级过程中务必保持蓝牙连接、避免断连/断电等风险操作。
 
+升级前确保当前设备电量在40%以上。
+
 OTA 与表盘传输基于独立的 **`jieli_sdk`** 模块（不在 `miniprogram_dist` 内），需单独引入：
 
 ```js
@@ -4731,7 +4733,7 @@ let value = {
   timeTopPosition: timeTop,// 时间顶部位置
   timeButtomPosition: timeButtom,// 时间底部位置
   isDefaultBg: '0',// 是否为默认背景
- isDefaultBg: [r, g, b]// 文字颜色
+ isDefaultBg: [b, g, r]// 文字颜色
 }
 veepooFeature.veepooSendSetupCustomBackgroundDialDataManager(value)
 ```

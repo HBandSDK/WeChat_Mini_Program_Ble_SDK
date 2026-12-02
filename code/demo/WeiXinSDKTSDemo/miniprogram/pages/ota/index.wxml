@@ -2,9 +2,13 @@
 <!-- <view><button catch:tap="setJLVerify">进行杰里认证</button></view> -->
 <text class="tip-step">
   使用步骤
-    1.读取升级文件(在微信聊天信息中读取文件)
-    2.开始升级(升级过程中保持在该页面)
-    3.ota升级中途不要断开蓝牙
+  1.读取升级文件(在微信聊天信息中读取文件)
+  2.开始升级(升级过程中保持在该页面)
+  3.ota升级中途不要断开蓝牙
+  4.ota升级之前确保当前设备的电量在40%以上
+  <text style="color: #E54D42; margin-top: 10rpx;">
+    注意：OTA 升级使用其他项目 / 设备号的固件会导致设备变砖；验证升级时，请务必使用与目标项目匹配的固件。
+  </text>
 </text>
 <view style="height: 100rpx;"></view>
 <view class="file-info">文件读取状态:
