@@ -1260,6 +1260,7 @@ content:[{
   },
   // 5个HRV值
   HRVData：[50, 0, 0, 0, 0],
+  rr50:[255,255,255,... ...],       
   //  血氧相关  取前5个数，代表5个血氧值
   bloodOxygen: {
          oxygens:[97, 0, 0, 0, 0], //血氧(以第一位的数据为准)
@@ -1670,6 +1671,7 @@ veepooSendWeatherForecastDataManager
 
 todayData 数组内是24个对象值，每一个对象值代表1小时内的天气数据，如代码时间为22日21小时往后的24小时，则：22日21小时-23日20小时，刚好是往后24小时内。
 everydayData 数组内有四个对象，需要传递往后四天内的数据
+
 ```js
 
 {
@@ -1702,7 +1704,7 @@ todayData:[
 everydayData:[{
   dateTime:"2024-06-04",//时间
   maxFahrenheit:"80.40000000000001",// 最大华氏度  注意：需要将摄氏度转为华氏度
-  minFahrenheit:"75.59999999999999",// 最华氏度
+  minFahrenheit:"75.59999999999999",// 最大华氏度
   ultravioletLight:2,// 紫外线强度
   weatherByDay:40,// 白天天气 具体的天气状态请查看下面的天气状态枚举
   weatherByNight:40,// 夜间天气 具体的天气状态请查看下面的天气状态枚举
@@ -4962,13 +4964,16 @@ let data = {
 
 #### 9.27.1 开启测量(type=42)
 
-// 注意：疾病信息属于付费内容，如需要，需先与我司商务协商，未付费默认0
+>  注意：疾病信息属于付费内容，如需要，需先与我司商务协商，未付费默认0
+>
 
 **前提**
 
 设备已连接，且设备支持ECG功能
 
 **接口**
+
+补充说明：通过此接口发起ecg测量，相关测量数据不会保存在设备。如果需要获取在设备端手动发起的ecg测量数据（不受连接状态影响），建议先通过`veepooSendReadTestSeavDataIdDataManager`接口获取**ECG ID**,在通过获取到的**ECG ID** 和`veepooSendReadIdTestSeavDataManager()`获取数据。
 
 ```js
 veepooSendECGmeasureStartDataManager
@@ -5126,6 +5131,8 @@ veepooFeature.veepooSendECGmeasureStopDataManager();
 
 设备已连接，设备支持ECG功能，在设备端中保存有ecg数据
 
+使用场景：由设备端手动发起ecg测量并完成测量后，测量数据会存储在设备中，测量不受设备的连接状态影响。
+
 **接口**
 
 ```js
@@ -5134,7 +5141,7 @@ veepooSendReadTestSeavDataIdDataManager
 
 **参数**
 
-| 参数   |        | 备注      |
+| 参数   | 类型   | 备注      |
 | ------ | ------ | --------- |
 | IdType | string | 固定 02值 |
 
@@ -5371,13 +5378,13 @@ console.log('ecg文本data==>', data);
 
 身体成分功能依赖于ECG，与ECG测量姿态一致，在手表正常佩戴情况下，进行手动测量。测量指令开启测量和设备端离线测量。
 
-离线测量指该次测量结果存储在手表端中，跟ecg的设备测量一样，获取保存数据的id，在跟进id获取数据
+离线测量指该次测量结果存储在手表端中，跟ecg的设备测量一样，获取保存数据的id，再根据获取到的id获取数据
 
 **前提**
 
 设备已连接，且设备支持身体成分检测
 
-接口
+**接口**
 
 ```js
 veepooSendBodyCompositionTestStartDataManager
@@ -6237,7 +6244,7 @@ veepooFeature.veepooSendPressureTestManager(data)
 
 ### 9.34 HRV / 洛伦兹散点图(type=52)
 
-**注意：**传入的参数通过**日常数据(type=5)**获取，**rr50**字段，需根据 “**功能类型**” 返回  HRV数据类型字段值，如果是全天，那么那么截取全天数据，非全天，截取7小时数据
+**说明**：传入的参数通过**日常数据(type=5)**获取，**rr50**字段，需根据 “**功能类型**” 返回  HRV数据类型字段值，如果是全天，那么那么截取全天数据，非全天，截取7小时数据。
 
 #### 9.34.1 获取洛伦兹散点图数据(type=52)
 
@@ -6251,6 +6258,13 @@ veepooFeature.veepooSendPressureTestManager(data)
 veepooGetLorentzScatterPlotData
 ```
 
+**输入要求**
+
+| 项目 | 要求 |
+|---|---|
+| 数据量 | **≥2000 个**，不足时直接返回空数组 |
+| 有效数值 | 需在 30~220 之间（×10 后 300~2200），`0`/`255`/超范围会被跳过 |
+
 **使用示例**
 
 ```javascript
@@ -6263,11 +6277,25 @@ let drawArr = veepooFeature.veepooGetLorentzScatterPlotData(HrvData);
 **回调**
 
 ```js
-// 开启HRV付费权限
+// 有权限且有有效数据
 {
     type: 52,
     name: "洛伦兹散点图",
-    content: [] 
+    content: [
+        {
+            x: 850,          // 横坐标
+            y: 850,          // 纵坐标
+            color: "#FFA500" // 十六进制色值，按点密度分档（紫→蓝→青→绿→黄→橙→红）
+        },
+        ... ...
+    ]
+}
+
+// 有权限但无有效数据（数据不足 2000 个，或全部为无效值）
+{
+    type: 52,
+    name: "洛伦兹散点图",
+    content: []
 }
 
 // 未开启HRV付费权限
@@ -6277,7 +6305,24 @@ let drawArr = veepooFeature.veepooGetLorentzScatterPlotData(HrvData);
 }
 ```
 
+**坐标说明**：`x` / `y` 为入参 ×10 后的 RR 间期数值，有效范围 300~2200（对应 RR 30~220）。
 
+**颜色说明**（按每个点的邻域密度分档）
+
+| 颜色 | 色值 |
+| ---- | ------- |
+| 紫 | `#8B00FF` |
+| 蓝 | `#0000FF` |
+| 青 | `#0D7FFD` |
+| 绿 | `#00FF00` |
+| 黄 | `#FFFF00` |
+| 橙 | `#FFA500` |
+| 红 | `#FF0000` |
+
+**注意**
+
+- `content: []` 表示本次传入的 rr50 中**没有可绘制的有效点**（未佩戴时设备大概率上报 `255`/`0`，会被全部过滤），属于预期结果，不是接口异常；
+- 接口**不返回示例图或占位数据**，UI 如需空态占位图请自行绘制；
 
 
 
@@ -7569,6 +7614,7 @@ veepooWeiXinSDKUpdateDeviceDialServiceManager               // 切到表盘服�
 | 版本 | 日期       | 说明                                                         |
 | ---- | ---------- | ------------------------------------------------------------ |
 | v3   | 2026-11-13 | 新增 7.11 自定义数据下发（0x04 自定义协议，含 `code/codeName/codeDesc/errMsg/failIndex` 返回结构、DFU 开关、拦截原因）与 7.12 单包大小查询；7.1 接口总表补充上述接口；补充 B3 自动测量与科学睡眠示例、睡眠数据间隔说明 |
+| v3.1 | 2026-12-05 | 完善 9.34 洛伦兹散点图说明：新增通用输入要求（rr50 一维展开、单位、有效区间、调用时机、性能）与散点输入要求、空结果语义、颜色分档表 |
 | v2   | 2026-08-18 | 文档重构：新增数据接收模型、Quick Start、init、type 总表、错误枚举总表；修复接口名示例错误；定制项目移入附录；修复type值重复问题 |
 | v1   | —          | 初版                                                         |
 
