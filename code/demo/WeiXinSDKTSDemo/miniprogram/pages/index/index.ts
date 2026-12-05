@@ -659,6 +659,11 @@ Component({
       } else if (value.type == 46) {
         let type = value.content.customDialType
         wx.setStorageSync('customType', type)
+      } else if (value.name == '手环功能汇总'){
+        const pkg =Number(value.package)
+        if(pkg >=1 && pkg <=4){
+          wx.setStorageSync('featureSummary' + pkg, value.FeatureType)
+        }
       }
     },
 

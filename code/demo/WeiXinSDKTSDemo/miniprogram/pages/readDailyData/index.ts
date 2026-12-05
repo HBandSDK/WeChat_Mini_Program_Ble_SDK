@@ -2,6 +2,21 @@
 
 import { veepooBle,veepooFeature } from '../../miniprogram_dist/index'
 
+// 功能汇总第二包已在首页按包缓存，key 为 featureSummary2
+const FEATURES2_STORAGE_KEY = 'featureSummary2'
+
+const FULL_DAY_HRV_TYPES = [3]
+
+// 是否强制全天: 需要临时忽略 HRVType 时改为 true
+const FORCE_FULL_DAY = false
+
+function getHrvType() {
+  const features2 = wx.getStorageSync(FEATURES2_STORAGE_KEY)
+  if (!features2) return -1
+  const value = Number(features2.HRVType)
+  return isFinite(value) ? value : -1
+}
+
 // const {
 //   veepooSendReadDailyDataManager,
 // } = require('../../miniprogram_dist/dailyData') //读取日常数据功能
@@ -90,15 +105,21 @@ Page({
           device: e
         })
         if (e && e.type == 5 && e.Progress == 100) {
-          console.log("日常数据====》", e.content.reverse())
+          // console.log("日常数据====》", e.content.reverse())
           let content = e.content.reverse();
           let arr: any = []
           let rr50Array: number[] = [];
+
+          // 根据功能汇总第二包的 HRVType 决定 rr50 取全天还是前 7 小时
+          const hrvType = getHrvType();
+          const fullDay = FORCE_FULL_DAY || FULL_DAY_HRV_TYPES.indexOf(hrvType) > -1;
+          console.log('功能汇总 HRVType=' + hrvType + '，rr50 取' + (fullDay ? '全天' : '前 7 小时'));
+          
           content.forEach((item: any) => {
             let obj = item.bloodPressure
             let date = item.date.split("-");
-            // 获取7小时rr50值
-            if (Number(date[3]) < 7) {
+            // HRVType 命中白名单取全天，否则只取 0~6 点共 7 小时
+            if ( fullDay || Number(date[3]) < 7) {
               // console.log("item.rr50=>", item.rr50)
               rr50Array.push(...item.rr50)
             }
@@ -107,13 +128,11 @@ Page({
           console.log('rr50Array==>', rr50Array);
           console.log('rr50Array.length==>', rr50Array.length);
 
-          // let drawArr = veepooFeature.veepooGetLorentzScatterPlotData(rr50Array);
-          // console.log("洛伦兹散点图==>", drawArr)
-          // let starIndexs = veepooFeature.veepooGetLorentzScatterPlotStarIndex(rr50Array);
-          // console.log("洛伦兹星级starIndexs==>", starIndexs);
-          // console.log("arr=>", arr)
-          // let similarity = veepooFeature.VeepooGetLorentzScatterPlotSimilarity(rr50Array);
-          // console.log("洛伦兹相似度similarity=>", similarity)
+          let drawArr = veepooFeature.veepooGetLorentzScatterPlotData(rr50Array);
+          console.log("洛伦兹散点图==>", drawArr)
+          let starIndexs = veepooFeature.veepooGetLorentzScatterPlotStarIndex(rr50Array);
+          console.log("洛伦兹星级starIndexs==>", starIndexs);
+          console.log("arr=>", arr)
         }
       }
     })
