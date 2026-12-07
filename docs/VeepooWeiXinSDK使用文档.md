@@ -5141,18 +5141,14 @@ veepooSendReadTestSeavDataIdDataManager
 
 **参数**
 
-| 参数   | 类型   | 备注      |
-| ------ | ------ | --------- |
-| IdType | string | 固定 02值 |
+无
 
 **使用示例**
 
 ```js
 import { veepooFeature } from '../../miniprogram_dist/index'
-let data = {
-  IdType: '02'// 读取手动的ecg数据id
-}
-veepooFeature.veepooSendReadTestSeavDataIdDataManager(data);
+
+veepooFeature.veepooSendReadTestSeavDataIdDataManager();
 ```
 
 **回调**
@@ -5163,7 +5159,7 @@ veepooFeature.veepooSendReadTestSeavDataIdDataManager(data);
   name:"ECG 手动测量保存的数据ID",
   type:41,// 等type等于41，表示当前回调等于获取ecg手动测量id
   content:{
-    dataId:0,// 注意：data不等于0的时候，数值有效
+    dataId:[],// 注意：dataId为[]时，表示没有有效数据
   }
 }
 ```

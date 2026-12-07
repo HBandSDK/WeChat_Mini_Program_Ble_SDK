@@ -22,7 +22,8 @@ Page({
    * 页面的初始数据
    */
   data: {
-    dataId: '',// 
+    dataId: '',// 当前用于读取数据的 ID（取列表第一个）
+    idList: [] as number[], // 设备返回的全部 ECG ID
     list: ecgArr,
     // list: [],
     height: 300,
@@ -86,7 +87,15 @@ Page({
       console.log(" ECG读取 监听蓝牙回调=>", e);
       if (e) {
         if (e.content) {
-          if (e.content.dataId) {
+          // dataId 为数组：单个 ID 时数组长度为 1
+          if (Array.isArray(e.content.dataId)) {
+            let ids = e.content.dataId
+            self.setData({
+              idList: ids,
+              dataId: ids.length > 0 ? ids[0] : ''
+            })
+            console.log('ECG ID 列表：', ids)
+          } else if (e.content.dataId) {
             self.setData({
               dataId: e.content.dataId
             })

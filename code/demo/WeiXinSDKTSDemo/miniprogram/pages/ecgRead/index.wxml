@@ -12,6 +12,7 @@
 
 <view style="margin-top: 50rpx;">
   <view style="margin-bottom: 30rpx;">ECG数据ID：{{dataId}}</view>
+  <view style="margin-bottom: 30rpx;">ID 数量：{{idList.length}}　全部 ID：{{idList}}</view>
 <!-- <view>注意：只做了部分解析，现在ECG不完整</view> -->
 <button catch:tap="ReadTestSeavDataIdDataManager" style="margin-top: 40rpx; margin-bottom: 30rpx;">获取ECG数据ID</button>
 <button catch:tap="ReadIdTestSeavDataManager">根据ID获取数据</button>
