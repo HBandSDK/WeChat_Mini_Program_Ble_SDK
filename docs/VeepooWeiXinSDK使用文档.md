@@ -5045,22 +5045,22 @@ veepooFeature.veepooSendECGmeasureStartDataManager();
 
    
       // 以下的字段均需开启付费权限才可以使用，否则以数据均默认为 0
-      diseaseRisk,//疾病风险     
-      pressureIndex,//压力指数    
-      fatigueIndex,//疲劳指数    
-      myocarditisRisk,//心肌炎风险    
-      coronaryHeartDisease,// 冠心病风险    
-      angiosclerosisRisk,//血管硬化风险    
+      diseaseRisk,//疾病风险，[1,99]     
+      pressureIndex,//压力指数，[1,99]    
+      fatigueIndex,//疲劳指数，[1,99]    
+      myocarditisRisk,//心肌炎风险，[1,99]    
+      coronaryHeartDisease,// 冠心病风险，[1,99]    
+      angiosclerosisRisk,//血管硬化风险，[1,99]    
       riskParam32,// 32个疾病信息    
 
       
 
-      qrsTime, // qrs时长
-      qrsAmp,//qrs振幅
-      pwvMeanVal,//pwv均值
-      stMeanVal,//st 平均
-      diseaseSdnn,//窦性心搏间标准差,正常值为(141±39)ms 
-      diseaseRmssd,// 相邻正常心动周期差值的均方根，正常值范围为（27±12）ms
+      qrsTime, // qrs时长，单位ms
+      qrsAmp,//qrs振幅，单位mv 【float 软件乘100取整】
+      pwvMeanVal,//pwv 的实时均值，测量范围[6,20]m/s，动脉粥硬化指标，异常范围 >15m/s 【float 软件乘10取整】
+      stMeanVal,//平均st段振幅，单位mv,[-0.05,0.1]mv为正常范围 【float 软件乘100取整】
+      diseaseSdnn,//SDNN 窦性心搏间标准差,正常值为(141±39)ms 
+      diseaseRmssd,//RMSSD 相邻正常心动周期差值的均方根，正常值范围为（27±12）ms
   } 
 }
 ```
