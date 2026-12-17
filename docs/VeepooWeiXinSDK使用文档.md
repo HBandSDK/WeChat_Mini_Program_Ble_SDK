@@ -531,7 +531,7 @@ console.log("e=>",e)
 
 ### 7.10 安卓配对接口
 
-> 适用范围：Android 平台 微信小程序端
+> 适用范围：Android 平台 微信小程序端； Harmony 平台 微信小程序端；
 
 **前提**
 
@@ -4996,22 +4996,23 @@ veepooFeature.veepooSendECGmeasureStartDataManager();
 
 // 每秒进度包回调
  {
-  "name": "ecg测量", // 名称
-  "type": 42, // type 等于42表示 ECG功能回调
-  "progress": 7, // 当前进度 0-100
-  "content": {
-    "wristbandStatus": "open", // 手环状态   open 空闲，测试开启状态  testPPG 手环正在测量PPG  charging  充电中  lowVoltage 低电中
-    "wearStatus": "wearNotPass", // 佩戴状态 wearPass  佩戴通过    wearNotPass 佩戴不通过
-    "HR1PerSecond": 0,  // 每秒心率
-    "HR2PerMinute": 0, // 每分钟心率
-    "Hrv": "--", // hrv
-    "RR1PerSecond": 0, // rr1每秒
-    "RR2Per6Second": 0, // rr2每6秒
-    "BR2PerSecond": 0, // br1 每秒
-    "BR2PerMinute": 0, // br1 每分钟
-    "M_ID": 1, 
-    "QTC": 0, 
-    "PWV": 0
+  name: "ecg测量", // 名称
+  type: 42, // type 等于42表示 ECG功能回调
+  dataType: 1,// 代表测试过程中的数据，及设备状态改变
+  progress: 7, // 当前进度 0-100
+  content: {
+    wristbandStatus: "open", // 手环状态   open 空闲，测试开启状态  testPPG 手环正在测量PPG  charging  充电中  lowVoltage 低电中
+    wearStatus: "wearNotPass", // 佩戴状态 wearPass  佩戴通过    wearNotPass 佩戴不通过
+    HR1PerSecond: 0,  // 每秒心率
+    HR2PerMinute: 0, // 每分钟心率
+    Hrv: "--", // hrv
+    RR1PerSecond: 0, // rr1每秒
+    RR2Per6Second: 0, // rr2每6秒
+    BR2PerSecond: 0, // br1 每秒
+    BR2PerMinute: 0, // br1 每分钟
+    M_ID: 1, 
+    QTC: 0, 
+    PWV: 0
     }
   }
 
@@ -5035,6 +5036,7 @@ veepooFeature.veepooSendECGmeasureStartDataManager();
   
   name:"ecg测量",
   type:42,// type 等于42表示 ecg功能回调
+  dataType: 4,// 代表测试正常结束
   content:{
       leadOffType,//导联类型    注意，导联脱落超过四次，需要应用层需要结束本次测量，重新测量
       diagParamBuf: arr, // 八个诊断数据
@@ -5045,7 +5047,7 @@ veepooFeature.veepooSendECGmeasureStartDataManager();
 
    
       // 以下的字段均需开启付费权限才可以使用，否则以数据均默认为 0
-      diseaseRisk,//疾病风险，[1,99]     
+      diseaseRisk,//疾病风险，[1,99] 心律失常    
       pressureIndex,//压力指数，[1,99]    
       fatigueIndex,//疲劳指数，[1,99]    
       myocarditisRisk,//心肌炎风险，[1,99]    
@@ -5159,7 +5161,7 @@ veepooFeature.veepooSendReadTestSeavDataIdDataManager();
   name:"ECG 手动测量保存的数据ID",
   type:41,// 等type等于41，表示当前回调等于获取ecg手动测量id
   content:{
-    dataId:[],// 注意：dataId为[]时，表示没有有效数据
+    dataId:[38239],// 注意：dataId为[]时，表示没有有效数据
   }
 }
 ```
@@ -5221,19 +5223,19 @@ veepooFeature.veepooSendReadIdTestSeavDataManager(data);
 
 // 疾病信息字段
 diseaseInfo:{
-  "diseaseRisk": 0, // 疾病风险 心率失常
-  "pressureIndex": 0, // 压力指数
-  "fatigueIndex": 0, // 疲劳指数
-  "myocarditisRisk": 0, // 心肌炎风险
-  "chdRisk": 0, // 冠心病风险
-  "angiosclerosisRisk": 0, // 血管硬化
-  "riskParamArr": [], // 32个疾病信息
-  "qrsTime": 100, // qrs 时长
-  "qrsAmp": 21, // qrs 振幅
-  "avePWV": 81, // pwv
-  "stMeanAmp": 7, // st 振幅
-  "diseaseSdnn": 51, // sdnn
-  "diseaseRmssd": 50 // rmssd
+  diseaseRisk: 0, // 疾病风险 心率失常
+  pressureIndex: 0, // 压力指数
+  fatigueIndex: 0, // 疲劳指数
+  myocarditisRisk: 0, // 心肌炎风险
+  chdRisk: 0, // 冠心病风险
+  angiosclerosisRisk: 0, // 血管硬化
+  riskParamArr: [], // 32个疾病信息
+  qrsTime: 100, // qrs 时长
+  qrsAmp: 21, // qrs 振幅
+  avePWV: 81, // pwv
+  stMeanAmp: 7, // st 振幅
+  diseaseSdnn: 51, // sdnn
+  diseaseRmssd: 50 // rmssd
 }
 
 
