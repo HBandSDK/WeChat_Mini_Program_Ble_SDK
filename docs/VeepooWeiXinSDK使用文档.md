@@ -661,7 +661,7 @@ const frames = [
   ['04', '01', '01', '01', '01', '1A', '0B', '0A', ... ...],
 ]
 
-veepooBle.veepooWeiXinSDKSendCustomDataFramesManager([frames], function (res) {
+veepooBle.veepooWeiXinSDKSendCustomDataFramesManager(rames, function (res) {
   if (!res || !res.success) {
     console.log('下发失败：', res && res.code, res && res.errMsg, '失败帧：', res && res.failIndex)
     return
@@ -1009,7 +1009,24 @@ veepooFeature.veepooBlePasswordCheckManager(data);
 | microCheckType             | 微体检（0 不支持 App 端；1 支持）          |
 | DAMotionContrlType         | 运动控制（0 不支持 ；1 支持）              |
 
+**第五包**
 
+| 字段                        | 含义                                                         |
+| --------------------------- | ------------------------------------------------------------ |
+| graphicAndTextPushType      | 图文推送功能（0 不支持；1 支持）                             |
+| skinElectricalFunctionType  | 皮肤电功能（0 不支持；1 戒指项目支持，不支持手动测量读取；2 支持APP发起测量，也支持手动测量读取） |
+| safetyProtectionType        | 安全守护（0 不支持；1 支持）                                 |
+| screenType                  | 屏幕类型（1 无屏手环；2 戒指；3 方屏；4 圆屏）               |
+| barometerType               | 气压计（0 不支持；1支持）                                    |
+| PTTControlFunctionType      | PTT 控制功能（0 不支持，设备有ptt功能但仅通过设备端开启也属于不支持；1 支持app端开启/关闭PTT） |
+| movementStateFunSupportType | 运动功能状态支持（0 不支持；1 支持）                         |
+| remindEventFunSupportType   | 提醒事件功能支持（0 不支持；1 支持）                         |
+| emotionType                 | 情绪（0 无该功能；1 支持APP测量，支持手动测量读取）          |
+| noSreenLightCheckType       | 无屏手环漏光检测（0 不支持；1 支持）                         |
+| healthLightType             | 健康灯功能（0 无健康灯功能；1 支持健康灯功能）               |
+| motorVibrationType          | 马达振动控制（0 不支持；1 支持）                             |
+| leftAndRightWearSettingType | 左右手佩戴设置（0 不支持；1支持左右手佩戴设置）              |
+| mapNavigationType           | 地图导航（0 不支持；1 支持地图导航）                         |
 
 ------
 
@@ -6807,7 +6824,123 @@ veepooFeature.veepooSendDeleteWorldClockDataManager(data);
 }
 ```
 
-### 9.37 B3 开启科学睡眠
+### 9.37 皮肤电活动(type=62)
+
+#### 9.37.1 开启皮肤电活动
+
+**前提**
+
+设备支持皮肤电功能，且在功能汇总第五包中的**skinElectricalFunctionType**字段的数据为**1**
+
+**接口**
+
+```js
+veepooSkinElectricalActivityStartManager
+```
+
+**参数**
+
+无
+
+**使用示例**
+
+```js
+import { veepooBle, veepooFeature } from '../../miniprogram_dist/index';
+veepooFeature.veepooSkinElectricalActivityStartManager()
+```
+
+**回调**
+
+测量进行中
+
+```js
+{
+  "name": "皮肤电活动测量",
+  "type": 62,
+  "model": "start",
+  "state": "usable",
+  "Progress": 50
+}
+```
+
+测量完成
+
+```js
+{
+  "name": "皮肤电活动测量",
+  "type": 62,
+  "model": "start",
+  "state": "usable",
+  "Progress": 100,
+  "content": {
+    "emotionLevel": 35,
+    "skinMoisture": 60,
+    "depressionRisk": 20,
+    "snsActivation": 45,
+    "cortisolValue": 180
+  }
+}
+```
+
+state 枚举
+
+| 字符串       | 说明               |
+| ------------ | ------------------ |
+| usable       | 设备可用，测量正常 |
+| deviceIsBusy | 设备忙碌           |
+| lowBattery   | 电量低             |
+| deviceIsBusy | 设备忙碌           |
+| wearNotPass  | 佩戴不通过         |
+| failure      | 失败               |
+
+content 字段说明
+
+| 字段           | 类型   | 说明                                         |
+| -------------- | ------ | -------------------------------------------- |
+| emotionLevel   | number | 情绪水平[-10,10]                             |
+| skinMoisture   | number | 皮肤水分[1,99]                               |
+| depressionRisk | number | 抑郁症风险[0,2],0:低风险，1:中风险，2:高风险 |
+| snsActivation  | number | 交感神经激活值                               |
+| cortisolValue  | number | 皮质醇浓度                                   |
+
+> 皮质醇浓度,有效范围[0，500]μg/L,正常范围[0，230]μg/L，通用单位μg/dL或nmol/L，1 μg/L = 10μg/dL，1nmol/L = 0.36247μg/L， 1nmol/L = 0.036247 μg/dL
+>
+> ------
+
+#### 9.37.2 关闭皮肤电活动
+
+**前提**
+
+设备支持世界时钟功能，且在功能汇总第四包中的**worldClockType**字段的数据为1
+
+**接口**
+
+```js
+veepooSkinElectricalActivityCloseManager
+```
+
+**参数**
+
+无
+
+**使用示例**
+
+```js
+import { veepooBle, veepooFeature } from '../../miniprogram_dist/index';
+veepooFeature.veepooSkinElectricalActivityCloseManager()
+```
+
+**回调**
+
+```js
+{
+  "name": "皮肤电活动测量",
+  "type": 62,
+  "model": "stop",
+  "state": "usable",
+  "Progress": 30
+}
+```
 
 
 
@@ -6868,6 +7001,7 @@ veepooFeature.veepooSendDeleteWorldClockDataManager(data);
 |  58  | 压力测量                       | `veepooSendPressureTestManager`                          |
 |  60  | 运动控制                       | ` veepooSendSportControlDataManager`                     |
 |  61  | 世界时钟                       | ` veepooSendAddWorldClockDataManager` 等                 |
+|  62  | 皮肤电活动                     | ` veepooSkinElectricalActivityStartManager` 等           |
 |  90  | 恢复出厂设置                   | `veepooSendResettingTheDeviceDataManager`                |
 |  91  | 设备关机                       | ` veepooSendDevicePowerOffDataManager`                   |
 | 2000 | PTT 测量开关                   | 设备主动上报                                             |
